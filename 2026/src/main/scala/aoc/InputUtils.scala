@@ -34,6 +34,8 @@ object InputUtils:
                 else extractSample(currentNumber + 1, sampleStart + startToken.length)
 
             val sample = extractSample(1, 0)
+                .replaceAll("<em>", "")
+                .replaceAll("</em>", "")
 
             Files.write(sampleFile.toPath, sample.getBytes())
 
