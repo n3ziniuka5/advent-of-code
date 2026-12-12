@@ -67,7 +67,7 @@ case class Point(x: Long, y: Long):
     def bottomLeft: Point  = Point(x - 1, y + 1)
     def bottomRight: Point = Point(x + 1, y + 1)
 
-    def adjacent = List(up, down, left, right)
+    def adjacent         = List(up, down, left, right)
     def adjacentDiagonal = for
         x <- List(-1, 0, 1)
         y <- List(-1, 0, 1) if x != 0 || y != 0
@@ -89,6 +89,9 @@ case class Point(x: Long, y: Long):
 
     def manhattanDistance(other: Point): Long =
         math.abs(x - other.x) + math.abs(y - other.y)
+
+    override def toString(): String =
+        s"$x,$y"
 
 case class Map2DVec[V](underlying: Vector[Vector[V]]):
     val maxX = underlying.size - 1
@@ -120,11 +123,15 @@ case class Map2d[V](underlying: Map[Point, V]):
 
     def map[V2](f: ((Point, V)) => (Point, V2)): Map2d[V2] = Map2d(underlying.map(f))
 
+    def filter(f: ((Point, V)) => Boolean): Map2d[V] = Map2d(underlying.filter(f))
+
     def apply(k: Point): V = underlying(k)
 
     def get(k: Point): Option[V] = underlying.get(k)
 
     def updated(k: Point, v: V): Map2d[V] = Map2d(underlying.updated(k, v))
+
+    def updatedWith(k: Point)(f: Option[V] => Option[V]): Map2d[V] = Map2d(underlying.updatedWith(k)(f))
 
     override def toString: String =
         (for
