@@ -50,6 +50,12 @@ object MultiSetLong:
 enum Direction:
     case Up, Down, Left, Right
 
+    def opposite: Direction = this match
+        case Up    => Down
+        case Down  => Up
+        case Left  => Right
+        case Right => Left
+
 case class Point(x: Long, y: Long):
     def up: Point    = Point(x, y - 1)
     def down: Point  = Point(x, y + 1)
@@ -132,6 +138,18 @@ case class Map2d[V](underlying: Map[Point, V]):
     def updated(k: Point, v: V): Map2d[V] = Map2d(underlying.updated(k, v))
 
     def updatedWith(k: Point)(f: Option[V] => Option[V]): Map2d[V] = Map2d(underlying.updatedWith(k)(f))
+
+    def explode(f: ((Point, V)) => Map2d[V]): Map2d[V] =
+        val newMap = underlying.flatMap: (point, value) =>
+            val replacement = f((point, value))
+            replacement
+                .map: (pp, vv) =>
+                    val width  = replacement.maxX + 1
+                    val height = replacement.maxY + 1
+                    val delta  = Point(point.x * width, point.y * height)
+                    pp + delta -> vv
+                .underlying
+        Map2d(newMap)
 
     override def toString: String =
         (for
